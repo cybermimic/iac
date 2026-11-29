@@ -55,6 +55,15 @@ spec:
                   volumeMounts:
                     - name: docker-cli-plugins
                       mountPath: /plugins
+                # ORAS (ADR-017) : le job e2e pousse ses rapports dans le registre.
+                # Binaire statique copié de l'image officielle, comme compose, plutôt
+                # qu'une action tierce qui le téléchargerait à chaque job.
+                - name: install-oras
+                  image: ghcr.io/oras-project/oras:v1.4.0
+                  command: ["cp", "/bin/oras", "/oras-bin/"]
+                  volumeMounts:
+                    - name: oras-bin
+                      mountPath: /oras-bin
                 - name: init-dind-externals
                   image: ghcr.io/actions/actions-runner:2.338.0
                   command: ["cp", "-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
@@ -113,6 +122,10 @@ spec:
                     - name: homelab-ca
                       mountPath: /etc/homelab-ca
                       readOnly: true
+                    # Vide dans l'image actions-runner et déjà dans le PATH.
+                    - name: oras-bin
+                      mountPath: /usr/local/bin
+                      readOnly: true
               tolerations:
                 - key: node-role.kubernetes.io/control-plane
                   operator: Exists
@@ -128,6 +141,8 @@ spec:
                   configMap:
                     name: homelab-ca
                 - name: docker-cli-plugins
+                  emptyDir: {}
+                - name: oras-bin
                   emptyDir: {}
     # GitHub App, CA interne, politique réseau.
     - repoURL: https://github.com/cybermimic/iac.git

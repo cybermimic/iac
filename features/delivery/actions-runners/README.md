@@ -43,6 +43,10 @@ Livré par **ArgoCD** ([ADR-008](../../../docs/adr/ADR-008-gitops-layout.md)) :
 - Scale set `homelab` (inner-riddle) : la même CA est aussi montée dans
   le conteneur `runner`, en `/etc/homelab-ca/ca.crt`, pour qu'ORAS y pousse
   les rapports e2e dans le registre (`--ca-file`, [ADR-017](../../../docs/adr/ADR-017-ci-reports-in-registry.md)).
+- Scale set `homelab` : la CLI `oras` (v1.4.0) est copiée par un conteneur
+  d'init depuis l'image officielle `ghcr.io/oras-project/oras` dans
+  `/usr/local/bin` du runner (vide dans l'image `actions-runner`), plutôt
+  que téléchargée à chaque job par une action tierce.
 - `NetworkPolicy` : sorties limitées au DNS du cluster, au registre et à
   Internet ; LAN, pods et services exclus ; aucune entrée.
 
