@@ -39,7 +39,9 @@ spec:
           mountConfig: true
           # Configuration validée par `zot verify` (v2.1.22). Comptes :
           # ci-push (CI, écriture) et cluster-pull (cluster, lecture).
-          # Rétention : 10 dernières versions par dépôt, nettoyage quotidien.
+          # Rétention (nettoyage quotidien) : la première règle qui correspond
+          # au dépôt s'applique. Rapports de CI (ADR-017) : 14 jours ; autres
+          # dépôts : 10 dernières versions.
           configFiles:
             config.json: |-
               {
@@ -52,6 +54,12 @@ spec:
                     "dryRun": false,
                     "delay": "24h",
                     "policies": [
+                      {
+                        "repositories": ["*/ci-reports"],
+                        "deleteReferrers": true,
+                        "deleteUntagged": true,
+                        "keepTags": [{ "pushedWithin": "336h" }]
+                      },
                       {
                         "repositories": ["**"],
                         "deleteReferrers": true,

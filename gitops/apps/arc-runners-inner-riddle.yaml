@@ -108,6 +108,11 @@ spec:
                     - name: docker-cli-plugins
                       mountPath: /usr/local/libexec/docker/cli-plugins
                       readOnly: true
+                    # ORAS tourne ici, pas dans dind : il pousse les rapports e2e
+                    # dans le registre avec `--ca-file /etc/homelab-ca/ca.crt` (ADR-017).
+                    - name: homelab-ca
+                      mountPath: /etc/homelab-ca
+                      readOnly: true
               tolerations:
                 - key: node-role.kubernetes.io/control-plane
                   operator: Exists
