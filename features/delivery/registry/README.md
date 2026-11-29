@@ -23,7 +23,7 @@ Livré par **ArgoCD** ([ADR-008](../../../docs/adr/ADR-008-gitops-layout.md)) :
 | Authentification | htpasswd (`ExternalSecret` `zot-htpasswd` ← Vault `secret/registry/htpasswd`) |
 | Droits | `ci-push` : lecture + écriture + suppression ; `cluster-pull` : lecture seule ; anonyme : rien |
 | Stockage | Volume `local-path` 20 Gi (`/var/lib/registry`) |
-| Rétention | 10 dernières versions par dépôt, images sans étiquette supprimées, nettoyage quotidien (délai 24 h) |
+| Rétention | Rapports de CI (`*/ci-reports`, [ADR-017](../../../docs/adr/ADR-017-ci-reports-in-registry.md)) : étiquettes poussées depuis moins de 14 jours ; autres dépôts : 10 dernières versions ; images sans étiquette supprimées, nettoyage quotidien (délai 24 h). La première règle qui correspond au dépôt s'applique : `*/ci-reports` reste avant `**` |
 
 La configuration Zot (dans `gitops/apps/registry.yaml`) a été validée
 par `zot verify` (v2.1.22) avant d'être livrée.

@@ -40,6 +40,9 @@ Livré par **ArgoCD** ([ADR-008](../../../docs/adr/ADR-008-gitops-layout.md)) :
   `/usr/local/libexec/docker/cli-plugins` du runner.
 - `dockerd` fait confiance à la CA interne **pour le seul registre**
   `192.168.1.242` (`/etc/docker/certs.d/192.168.1.242/ca.crt`).
+- Scale set `homelab` (inner-riddle) : la même CA est aussi montée dans
+  le conteneur `runner`, en `/etc/homelab-ca/ca.crt`, pour qu'ORAS y pousse
+  les rapports e2e dans le registre (`--ca-file`, [ADR-017](../../../docs/adr/ADR-017-ci-reports-in-registry.md)).
 - `NetworkPolicy` : sorties limitées au DNS du cluster, au registre et à
   Internet ; LAN, pods et services exclus ; aucune entrée.
 
