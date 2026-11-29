@@ -23,8 +23,12 @@ spec:
           # Un runner toujours prêt : sans lui, chaque job attendait 6-7 min le
           # démarrage d'un pod neuf (une PR de 7 jobs prenait ~45 min).
           minRunners: 1
-          # Deux jobs en parallèle au plus (~1-3 Gi chacun pendant un build).
-          maxRunners: 2
+          # Un seul job à la fois : le cluster n'a qu'un nœud (4 CPU, 14 Gi,
+          # sans swap), partagé avec la production et le poste de dev. Deux
+          # jobs lourds en parallèle (e2e et tests frontend, 2026-11-29) ont
+          # saturé le nœud : tests en dépassement de délai, sondes de vie de
+          # la production en échec.
+          maxRunners: 1
           # ArgoCD rend le chart sans accès au cluster : le compte du
           # contrôleur doit être donné explicitement.
           controllerServiceAccount:
@@ -73,6 +77,16 @@ spec:
                   securityContext:
                     privileged: true
                   restartPolicy: Always
+                  # Tout ce que lance le job (builds, pile e2e, navigateur)
+                  # tourne dans ce conteneur : ses limites bornent le job
+                  # entier et laissent la moitié du nœud à la production.
+                  resources:
+                    requests:
+                      cpu: 500m
+                      memory: 1Gi
+                    limits:
+                      cpu: "2"
+                      memory: 6Gi
                   startupProbe:
                     exec:
                       command: ["docker", "info"]
@@ -99,6 +113,13 @@ spec:
                       value: unix:///var/run/docker.sock
                     - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
                       value: "120"
+                  resources:
+                    requests:
+                      cpu: 100m
+                      memory: 128Mi
+                    limits:
+                      cpu: "1"
+                      memory: 1Gi
                   volumeMounts:
                     - name: work
                       mountPath: /home/runner/_work

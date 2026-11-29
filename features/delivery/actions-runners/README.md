@@ -29,7 +29,12 @@ Livré par **ArgoCD** ([ADR-008](../../../docs/adr/ADR-008-gitops-layout.md)) :
   attendait 6-7 min le démarrage d'un pod neuf.
 - Un job arrive → un pod runner neuf est créé (runner + `dockerd` en
   sidecar privilégié), il exécute le job puis disparaît.
-  `maxRunners: 2` : deux jobs en parallèle au plus (contrainte mémoire).
+  `maxRunners: 1` : un job à la fois. Le nœud unique est partagé avec la
+  production : deux jobs lourds en parallèle l'ont saturé le 2026-11-29
+  (tests en dépassement de délai, sondes de vie de la production en échec).
+- Limites du pod runner : `dockerd` (qui porte tout ce que lance le job)
+  au plus 2 CPU et 6 Gi, le runner au plus 1 CPU et 1 Gi. Un job qui
+  dépasse 6 Gi est tué (OOM) : agrandir la limite plutôt que la retirer.
 - Images épinglées : `ghcr.io/actions/actions-runner:2.338.0`,
   `docker:29.9.0-dind` (le modèle du chart utilise `:latest`, d'où le
   modèle de pod écrit en entier dans l'Application).
@@ -64,8 +69,8 @@ Livré par **ArgoCD** ([ADR-008](../../../docs/adr/ADR-008-gitops-layout.md)) :
 
 Contrôleur + un listener par scale set : ~50-100 Mi chacun. Runner prêt au
 repos (runner + dockerd) : ~200-300 Mi pour inner-riddle ; aucun pour
-fact-check ni fleet-manager (`minRunners: 0`). Pendant un job : ~1-3 Gi par runner selon le build,
-deux runners au plus. Stockage : `emptyDir` (effacé à la fin du job).
+fact-check ni fleet-manager (`minRunners: 0`). Pendant un job : ~1-3 Gi selon le build, 6 Gi au plus
+(limite de `dockerd`), un runner inner-riddle à la fois. Stockage : `emptyDir` (effacé à la fin du job).
 
 ## Ajouter un dépôt (privé) autorisé
 
