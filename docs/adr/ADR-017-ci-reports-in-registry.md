@@ -102,6 +102,25 @@ résultats lisibles dans GitHub ; **Q1** seul le rapport Playwright va
 dans Zot (backend et frontend restent sur GitHub, `retention-days: 7`) ;
 **Q2** compte `ci-push` existant ; **Q3** `video: "off"`.
 
+## Mise en œuvre (précisions du 2026-11-29)
+
+Deux choix d'exécution, validés par l'opérateur, remplacent ce que la
+décision proposée décrivait ; l'option et Q1-Q3 ne changent pas :
+
+- **ORAS sans action tierce** : la CLI (v1.4.0) est copiée dans le
+  runner par un conteneur d'init depuis l'image officielle
+  `ghcr.io/oras-project/oras`, comme le plugin `docker compose`, au lieu
+  de l'action `oras-project/setup-oras` ;
+- **lecture dans GitHub par JUnit** plutôt que par le reporter `github`
+  de Playwright : celui-ci ne marche pas derrière `docker compose up`, qui
+  préfixe chaque ligne de sortie, et ses chemins seraient ceux du
+  conteneur. Playwright écrit un `junit.xml` (reporter intégré), et
+  l'action `mikepenz/action-junit-report` (épinglée par SHA, code lu)
+  en tire check, annotations et résumé du run. Les suites backend et
+  frontend, qui produisent déjà du JUnit, l'utilisent aussi : les trois
+  suites se lisent dans la PR sans télécharger d'artefact. Seule action
+  hors `actions/*` du dépôt ; elle ne joint que l'API GitHub.
+
 ## Conséquences
 
 - Plus d'alerte de quota liée à Playwright ; le stockage GitHub ne garde
