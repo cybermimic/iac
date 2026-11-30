@@ -463,6 +463,29 @@ aucune valeur du chart à changer.
 Retour arrière : remettre `targetRevision: v0.7.0` (pas de migration :
 la base reste compatible).
 
+### 15. Version `v0.9.0` — préparé
+
+Les résultats d'une passation ont leur page (IR-070) et les questionnaires
+ont deux visites guidées (IR-071). **Migration de schéma 0013** : les
+visites vues deviennent une liste `users.tours_seen`, et la colonne
+`users.welcome_seen_at` est supprimée. Le code `v0.8.0` ne tourne donc plus
+sur une base migrée. Aucune valeur du chart à changer.
+
+1. étiquette `v0.9.0` publiée par le workflow `Release` (images
+   `192.168.1.242/inner-riddle/{backend,frontend}:0.9.0`) ;
+2. sauvegarde juste avant la synchro, **obligatoire** (les migrations ne
+   vont que vers l'avant) :
+   `kubectl -n inner-riddle create job --from=cronjob/inner-riddle-backup backup-v0-9-0` ;
+3. fusion, puis synchronisation manuelle de l'Application inner-riddle
+   (diff relu : seules les étiquettes d'image et de version changent) ;
+4. contrôle : `https://inner-riddle.cybermimic.com` répond, la base est en
+   révision `0013`, la visite « Remplir un questionnaire » démarre à la
+   première ouverture du panneau Questionnaires.
+
+Retour arrière : remettre `targetRevision: v0.8.0` **et** restaurer la
+copie SQLite `backup-v0-9-0` (procédure « Restaurer toute la base » du
+dépôt inner-riddle, `docs/deployment.md`).
+
 ## Mises à jour de documentation attendues
 
 Avec chaque étape : README de la feature, tableau d'état du README racine,
