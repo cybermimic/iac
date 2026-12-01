@@ -110,3 +110,15 @@ revert). Les images (volume) ne sont pas touchées.
   écrire) ; `docker login 192.168.1.242` d'abord.
 - Disque plein : vérifier la rétention (`kubectl -n registry logs
   statefulset/registry-zot | grep -i retention`) et la taille du volume.
+- Mesurer l'occupation du volume (rapports de CI compris, ADR-017) : les
+  fichiers appartiennent à l'utilisateur de Zot, l'image n'a pas de shell
+  et le volume `local-path` ne remonte pas de statistiques au kubelet ;
+  la mesure se fait donc sur le nœud, en root (humain, `sudo`) :
+
+  ```bash
+  sudo du -sh /opt/local-path-provisioner/*_registry_registry-pvc-registry-zot-0 \
+    /opt/local-path-provisioner/*_registry_registry-pvc-registry-zot-0/*/*
+  ```
+
+  Les couches étant partagées entre étiquettes d'un même dépôt, la taille
+  d'un dépôt est celle de son dossier `blobs/`.

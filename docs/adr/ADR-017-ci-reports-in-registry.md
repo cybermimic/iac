@@ -120,6 +120,19 @@ décision proposée décrivait ; l'option et Q1-Q3 ne changent pas :
   frontend, qui produisent déjà du JUnit, l'utilisent aussi : les trois
   suites se lisent dans la PR sans télécharger d'artefact. Seule action
   hors `actions/*` du dépôt ; elle ne joint que l'API GitHub.
+- **Q1 élargie : les trois suites vont dans Zot** (inner-riddle #102,
+  décision D-83 de ce dépôt). Couverture et `junit.xml` des suites
+  backend et frontend sont légers, mais tout artefact compte dans le
+  quota du compte ; une fois leur résultat lisible dans la PR par JUnit,
+  le lien en un clic ne justifiait plus de les garder sur GitHub. Chaque
+  suite pousse sa propre étiquette (`backend-`, `frontend-`,
+  `e2e-<run_id>-<run_attempt>`) dans `inner-riddle/ci-reports` ; plus
+  aucun `actions/upload-artifact` dans `ci.yml`.
+
+Constat du 2026-12-01 : stockage Actions d'inner-riddle passé de 727 Mo
+à 125 Mo (artefact de 596 Mo supprimé), aucun artefact GitHub créé par
+les runs depuis le 2026-11-30 ; les anciens expirent d'ici le
+2027-02-02.
 
 ## Conséquences
 
@@ -128,7 +141,8 @@ décision proposée décrivait ; l'option et Q1-Q3 ne changent pas :
 - Consulter un rapport e2e demande ORAS et la CA interne sur le poste
   (scripts `security/cert-manager/clients`), et d'être sur le LAN.
 - Le volume Zot (20 Gi) porte images et rapports : à surveiller au début
-  (`du` du dépôt `inner-riddle/ci-reports`) et à agrandir si besoin.
+  (commande dans le [README du registre](../../features/delivery/registry/README.md#troubleshooting))
+  et à agrandir si besoin.
 - Les autres dépôts (fact-check, trade-monitor…) pourront suivre le même
   schéma, en montant la CA dans leur scale set.
 - Hors de cette ADR : supprimer l'artefact GitHub de 596 Mo existant
